@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Play Instantly</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+    color: white;
+}
+
+header {
+    padding: 10px;
+    text-align: center;
+    background: #111;
+}
+
+#games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.game {
+    background: #1c1c1c;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.game:hover {
+    background: #2a2a2a;
+}
+
+#uploadBtn {
+    margin: 10px;
+    padding: 10px;
+    background: #00ff88;
+    border: none;
+    cursor: pointer;
+    width: calc(100% - 20px);
+    font-size: 16px;
+}
+
+#adBanner {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #222;
+    text-align: center;
+    padding: 10px;
+    font-size: 14px;
+}
+
+/* Ad screen */
+#adScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: white;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h2>🎮 Games</h2>
+</header>
+
+<button id="uploadBtn">➕ Upload Your Game</button>
+
+<div id="games"></div>
+
+<!-- AD BEFORE GAME -->
+<div id="adScreen">
+    <p>Advertisement</p>
+    <p id="countdown">5</p>
+    <button onclick="skipAd()">Skip</button>
+</div>
+
+<!-- BANNER AD -->
+<div id="adBanner">
+    Banner Ad Here (AdSense)
+</div>
+
+<script>
+let games = JSON.parse(localStorage.getItem("games")) || [
+    { name: "Example Game", url: "https://example.com" }
+];
+
+const gamesDiv = document.getElementById("games");
+
+function renderGames() {
+    gamesDiv.innerHTML = "";
+    games.forEach((game) => {
+        const div = document.createElement("div");
+        div.className = "game";
+        div.innerText = game.name;
+        div.onclick = () => playGame(game.url);
+        gamesDiv.appendChild(div);
+    });
+}
+
+let gameURL = "";
+
+function playGame(url) {
+    gameURL = url;
+    showAd();
+}
+
+function showAd() {
+    let time = 5;
+    document.getElementById("adScreen").style.display = "flex";
+    const countdown = document.getElementById("countdown");
+    countdown.innerText = time;
+
+    const timer = setInterval(() => {
+        time--;
+        countdown.innerText = time;
+        if (time <= 0) {
+            clearInterval(timer);
+        }
+    }, 1000);
+}
+
+function skipAd() {
+    document.getElementById("adScreen").style.display = "none";
+    window.open(gameURL, "_blank");
+}
+
+document.getElementById("uploadBtn").onclick = () => {
+    const name = prompt("Game name:");
+    const url = prompt("Game link (HTML5):");
+    if (name && url) {
+        games.push({ name, url });
+        localStorage.setItem("games", JSON.stringify(games));
+        renderGames();
+    }
+};
+
+renderGames();
+</script>
+
+</body>
+</html>
